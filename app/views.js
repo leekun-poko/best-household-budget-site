@@ -43,13 +43,6 @@ export function home() {
   the month at a glance, the ledger behind it, the envelopes, the plan, and the quiet page at the end
   where they ask what November taught them.</p>
   ${qband()}
-  <h2>The month in four numbers</h2>
-  <div class="grid g4">
-    <div class="card"><h3>Came in</h3><div class="big num">${yen(totalIncome)}</div><p class="small">${income.map((i) => esc(i.label) + ' — ' + yen(i.amount)).join('<br>')}</p></div>
-    <div class="card"><h3>Went out</h3><div class="big num">${yen(totalSpent)}</div><p class="small">${ledger.length} ledger entries, Nov 1–28, each one written down on the day it happened.</p></div>
-    <div class="card"><h3>Still in the house</h3><div class="big num">${yen(left)}</div><p class="small">What is left for the last two days of November — and the envelopes say exactly where it may go.</p></div>
-    <div class="card"><h3>Saved first</h3><div class="big num">${yen(spentByEnv('future'))}</div><p class="small">Moved to savings on Nov 1, before a single market trip. Pay the future first, then live on the rest.</p></div>
-  </div>
   <h2>The house of envelopes</h2>
   <p class="small">Each room is an envelope. Tap any room to open the envelope page and re-plan it.</p>
   <div class="house">${rooms}</div>
@@ -57,6 +50,13 @@ export function home() {
   <div class="card"><div class="river">${river}</div>
   <p class="small">Daily spending, Nov 1–28. The tall red day is the 1st — rent and the savings move leave together,
   which is the whole point: the two biggest promises are kept before the month can drift.</p></div>
+  <h2>The month in four numbers</h2>
+  <div class="grid g4">
+    <div class="card"><h3>Came in</h3><div class="big num">${yen(totalIncome)}</div><p class="small">${income.map((i) => esc(i.label) + ' — ' + yen(i.amount)).join('<br>')}</p></div>
+    <div class="card"><h3>Went out</h3><div class="big num">${yen(totalSpent)}</div><p class="small">${ledger.length} ledger entries, Nov 1–28, each one written down on the day it happened.</p></div>
+    <div class="card"><h3>Still in the house</h3><div class="big num">${yen(left)}</div><p class="small">What is left for the last two days of November — and the envelopes say exactly where it may go.</p></div>
+    <div class="card"><h3>Saved first</h3><div class="big num">${yen(spentByEnv('future'))}</div><p class="small">Moved to savings on Nov 1, before a single market trip. Pay the future first, then live on the rest.</p></div>
+  </div>
   <h2>Coming up in December</h2>
   <div class="card"><table><tr><th>Bill</th><th>Due</th><th class="r">Amount</th></tr>
   ${bills.map((b) => `<tr><td>${esc(b.label)}</td><td>${esc(b.due)}</td><td class="r num">${yen(b.amount)}</td></tr>`).join('')}
@@ -110,12 +110,12 @@ export function envelopesPage(plan) {
   return `
   <p class="kicker">Envelopes · divide it on payday</p>
   <h1>Nine envelopes, nine rooms.</h1>
-  <p class="lede">Drag a slider and the whole month re-plans itself: the total below must stay inside income,
+  <p class="lede">Drag a slider and the whole month re-plans itself: the total at the top must stay inside income,
   and any envelope already overspent turns red instead of pretending otherwise.</p>
-  <div class="grid g2">${cards}</div>
-  <div class="result" style="margin-top:16px"><div class="small" style="color:#e9e0c9">Planned in envelopes</div>
+  <div class="result"><div class="small" style="color:#e9e0c9">Planned in envelopes</div>
   <div class="big num">${yen(planned)} <span class="small" style="color:#e9e0c9">of ${yen(totalIncome)} income</span></div>
-  <p class="small" style="color:#e9e0c9">${planned <= totalIncome ? yen(totalIncome - planned) + ' unassigned — give it a job, or it will wander off.' : 'Over income by ' + yen(planned - totalIncome) + ' — something has to give before payday, not after.'}</p></div>`;
+  <p class="small" style="color:#e9e0c9">${planned <= totalIncome ? yen(totalIncome - planned) + ' unassigned — give it a job, or it will wander off.' : 'Over income by ' + yen(planned - totalIncome) + ' — something has to give before payday, not after.'}</p></div>
+  <div class="grid g2" style="margin-top:16px">${cards}</div>`;
 }
 
 export function planPage() {
