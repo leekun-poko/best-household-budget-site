@@ -88,6 +88,20 @@ export const subscriptions = [
   { label: 'News site, second subscription', monthly: 980, used: 'Read on Sundays only' },
 ];
 
+// Real figures for comparison — NOT the Sora sample. These are official
+// statistics, checked against the source document itself:
+// Statistics Bureau of Japan (Ministry of Internal Affairs and
+// Communications), Family Income and Expenditure Survey, annual averages
+// for 2024, households of two or more persons (average 2.88 persons).
+// Source: "Family Income and Expenditure Survey Report [Income and
+// Expenditure], Summary of 2024 Annual Averages" (stat.go.jp).
+export const japanStats = [
+  { label: 'All consumption spending', value: 300243, note: 'per household, per month, 2024 average' },
+  { label: 'Food', value: 89936, note: 'per month — an Engel coefficient of 28.3% of spending' },
+  { label: 'Fuel, light & water', value: 23111, note: 'per month — electricity, gas, other fuel and water' },
+];
+export const japanStatsSource = 'Statistics Bureau of Japan, Family Income and Expenditure Survey — annual averages for 2024, households of two or more persons (stat.go.jp). Real official figures, shown only for comparison; the Soras above are a fictional sample and are not part of this survey.';
+
 export const questions = [
   { q: 'How much do we have?', a: 'Income this month is ¥428,000. It arrived in four parts, and every yen was given a job on payday.' },
   { q: 'How much do we want to save?', a: '¥52,000 — 12% of income — moved to the storehouse envelope before anything else was spent.' },

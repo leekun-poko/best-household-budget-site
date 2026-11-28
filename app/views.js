@@ -4,7 +4,64 @@
 // envelope sliders re-plan the month, the what-if calculator calculates,
 // and the reflection checklist keeps its ticks while you stay on the site.
 
-import { bills, envelopes, goals, household, income, ledger, questions, subscriptions } from './data.js';
+import { bills, envelopes, goals, household, income, japanStats, japanStatsSource, ledger, questions, subscriptions } from './data.js';
+
+// Little ink drawings for the rooms of the house, drawn once here and used
+// both in the big cross-section on the home page and as small inserts on
+// the envelope page, so the whole site speaks one picture language.
+// Each icon is drawn inside a 48x48 box; stroke is ink, fill is the room colour.
+export const ICONS = {
+  home: (c) => `<path d="M8 25 L24 10 L40 25" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/><path d="M13 24 V39 H35 V24" fill="${c}" opacity="0.3"/><path d="M20 39 V30 H28 V39" fill="none" stroke="${c}" stroke-width="2.6"/>`,
+  food: (c) => `<path d="M9 21 H39 V26 a15 11 0 0 1 -30 0 Z" fill="${c}" opacity="0.35"/><path d="M7 21 H41" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M17 15 q2.4 -3.4 0 -6.6 M24 15 q2.4 -3.4 0 -6.6 M31 15 q2.4 -3.4 0 -6.6" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`,
+  utilities: (c) => `<path d="M24 6 C27 13 33 17 33 27 a9 10 0 0 1 -18 0 C15 18 20 14 22 9 C23.4 12.6 25 14.4 26.6 15.6 C25.8 12.4 24.6 9.4 24 6 Z" fill="${c}" opacity="0.75"/><path d="M24 26 c1.6 2.4 4 4 4 6.6 a4 4.4 0 0 1 -8 0 C20 29.8 22.4 28.4 24 26 Z" fill="#f7f2e7"/>`,
+  travel: (c) => `<circle cx="15" cy="33" r="7" fill="none" stroke="${c}" stroke-width="3"/><circle cx="34" cy="33" r="7" fill="none" stroke="${c}" stroke-width="3"/><path d="M15 33 L23 18 H31 M23 18 L34 33 M19 33 H30" fill="none" stroke="${c}" stroke-width="2.6"/><path d="M28 14 h6" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`,
+  children: (c) => `<path d="M24 14 C19 10.6 12.6 10 7 11.4 V37 C12.6 35.6 19 36.2 24 39.6 C29 36.2 35.4 35.6 41 37 V11.4 C35.4 10 29 10.6 24 14 Z" fill="${c}" opacity="0.3"/><path d="M24 14 V39.6 M7 11.4 C12.6 10 19 10.6 24 14 C29 10.6 35.4 10 41 11.4 V37 C35.4 35.6 29 36.2 24 39.6 C19 36.2 12.6 35.6 7 37 Z" fill="none" stroke="${c}" stroke-width="2.6"/>`,
+  health: (c) => `<circle cx="24" cy="24" r="16" fill="${c}" opacity="0.25"/><path d="M24 14 V34 M14 24 H34" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`,
+  joy: (c) => `<circle cx="24" cy="13" r="5.4" fill="${c}" opacity="0.8"/><circle cx="34" cy="20" r="5.4" fill="${c}" opacity="0.8"/><circle cx="31" cy="31" r="5.4" fill="${c}" opacity="0.8"/><circle cx="17" cy="31" r="5.4" fill="${c}" opacity="0.8"/><circle cx="14" cy="20" r="5.4" fill="${c}" opacity="0.8"/><circle cx="24" cy="22.6" r="4.6" fill="#b98a2f"/>`,
+  future: (c) => `<rect x="9" y="27" width="30" height="13" rx="2" fill="${c}" opacity="0.4"/><rect x="12" y="15" width="24" height="11" rx="2" fill="${c}" opacity="0.65"/><path d="M9 33.5 H39 M24 27 V40 M24 15 V26" stroke="${c}" stroke-width="2.2"/>`,
+  buffer: (c) => `<rect x="8" y="28" width="32" height="11" rx="5.5" fill="${c}" opacity="0.4"/><rect x="11" y="16" width="26" height="10" rx="5" fill="${c}" opacity="0.7"/><path d="M24 8 v4" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`,
+};
+
+// The house itself, drawn as a cross-section in ink and paper colours.
+// Rooms sit where their names say they should: the storehouse under the
+// roof, the hearth at the heart, the doorway at the bottom centre, the
+// garden opening to the right. Every room carries its live numbers.
+function houseSvg() {
+  const place = {
+    future: [0, 0], home: [1, 0], children: [2, 0],
+    food: [0, 1], utilities: [1, 1], health: [2, 1],
+    buffer: [0, 2], travel: [1, 2], joy: [2, 2],
+  };
+  const X0 = 84, Y0 = 196, CW = 277, CH = 158;
+  const cells = envelopes.map((e) => {
+    const [col, row] = place[e.id];
+    const x = X0 + col * CW, y = Y0 + row * CH;
+    const spent = spentByEnv(e.id), leftAmt = e.budget - spent;
+    const pct = Math.max(0, Math.min(100, (spent / e.budget) * 100));
+    const barW = CW - 44;
+    return `<a href="#/envelopes"><g>
+      <rect x="${x + 3}" y="${y + 3}" width="${CW - 6}" height="${CH - 6}" rx="9" fill="${e.color}" opacity="0.10"/>
+      <rect x="${x + 3}" y="${y + 3}" width="${CW - 6}" height="${CH - 6}" rx="9" fill="none" stroke="#1d2a3a" stroke-width="1.6"/>
+      <g transform="translate(${x + 16},${y + 13}) scale(0.92)">${ICONS[e.id](e.color)}</g>
+      <text x="${x + 70}" y="${y + 34}" class="hs-room">${esc(e.room.toUpperCase())}</text>
+      <text x="${x + 70}" y="${y + 58}" class="hs-label">${esc(e.label)}</text>
+      <text x="${x + 22}" y="${y + 102}" class="hs-amt" fill="${leftAmt < 0 ? '#c73e2e' : '#1d2a3a'}">${yen(leftAmt)}<tspan class="hs-left" dy="-4"> left</tspan></text>
+      <rect x="${x + 22}" y="${y + 116}" width="${barW}" height="9" rx="4.5" fill="#e7dcc3"/>
+      <rect x="${x + 22}" y="${y + 116}" width="${(barW * pct) / 100}" height="9" rx="4.5" fill="${e.color}"/>
+      <text x="${x + 22}" y="${y + 143}" class="hs-used">${yen(spent)} of ${yen(e.budget)} used</text>
+    </g></a>`;
+  }).join('');
+  return `<svg class="houseSvg" viewBox="0 0 1000 712" role="img" aria-label="A drawn cross-section of the house: nine rooms, one for each envelope, with the money left in each">
+    <path d="M52 200 L500 52 L948 200" fill="none" stroke="#1d2a3a" stroke-width="10" stroke-linecap="round"/>
+    <path d="M84 186 L500 66 L916 186" fill="none" stroke="#c73e2e" stroke-width="3.4"/>
+    <rect x="788" y="88" width="34" height="76" fill="#fbf8ef" stroke="#1d2a3a" stroke-width="3.4"/>
+    <path d="M796 74 q5 -8 0 -14 M810 74 q5 -8 0 -14" fill="none" stroke="#8a7a5c" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="78" y="190" width="844" height="486" fill="#fbf8ef" stroke="#1d2a3a" stroke-width="4.4"/>
+    ${cells}
+    <path d="M40 688 H960" stroke="#1d2a3a" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M58 700 H942" stroke="#8a7a5c" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>`;
+}
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const yen = (n) => '¥' + Math.round(n).toLocaleString('en-US');
@@ -27,14 +84,9 @@ export function home() {
   const days = [...Array(28)].map((_, i) => ledger.filter((l) => l.day === i + 1).reduce((s, l) => s + l.amount, 0));
   const peak = Math.max(...days);
   const river = days.map((v, i) => `<i class="${v === peak ? 'peak' : ''}" style="height:${Math.max(4, (v / peak) * 100)}%" title="Nov ${i + 1}: ${yen(v)}"></i>`).join('');
-  const rooms = envelopes.map((e) => {
-    const spent = spentByEnv(e.id); const pct = Math.min(100, (spent / e.budget) * 100);
-    return `<a class="room" href="#/envelopes">
-      <div class="roof">${esc(e.room)}</div><h3>${esc(e.label)}</h3>
-      <div class="mid num">${yen(e.budget - spent)} <span class="small">left</span></div>
-      <div class="bar"><i style="width:${pct}%;background:${e.color}"></i></div>
-      <p class="small">${yen(spent)} of ${yen(e.budget)} used</p></a>`;
-  }).join('');
+  const soraFood = spentByEnv('food'), soraUtilities = spentByEnv('utilities');
+  const soraConsumption = totalSpent - spentByEnv('future');
+  const statCards = japanStats.map((s) => `<div class="card"><h3>${esc(s.label)}</h3><div class="big num">${yen(s.value)}</div><p class="small">${esc(s.note)}</p></div>`).join('');
   return `
   <p class="kicker">A household budget, kept the kakeibo way · ${esc(household.month)}</p>
   <h1>One month, one house,<br>every yen with a job.</h1>
@@ -44,8 +96,9 @@ export function home() {
   where they ask what November taught them.</p>
   ${qband()}
   <h2>The house of envelopes</h2>
-  <p class="small">Each room is an envelope. Tap any room to open the envelope page and re-plan it.</p>
-  <div class="house">${rooms}</div>
+  <p class="small">The house, drawn in section — each room is an envelope, with its own drawing, its own colour,
+  and the money still inside it. Tap any room to open the envelope page and re-plan it.</p>
+  <div class="card houseCard">${houseSvg()}</div>
   <h2>The river of days</h2>
   <div class="card"><div class="river">${river}</div>
   <p class="small">Daily spending, Nov 1–28. The tall red day is the 1st — rent and the savings move leave together,
@@ -57,6 +110,18 @@ export function home() {
     <div class="card"><h3>Still in the house</h3><div class="big num">${yen(left)}</div><p class="small">What is left for the last two days of November — and the envelopes say exactly where it may go.</p></div>
     <div class="card"><h3>Saved first</h3><div class="big num">${yen(spentByEnv('future'))}</div><p class="small">Moved to savings on Nov 1, before a single market trip. Pay the future first, then live on the rest.</p></div>
   </div>
+  <h2>Japan, in real numbers</h2>
+  <p class="small">The Soras are a fictional sample. These are not. Official averages for real households in
+  Japan, set beside the sample so the sample has something honest to be measured against.</p>
+  <div class="grid g3">${statCards}</div>
+  <div class="card"><p style="margin:0">Set side by side: the average household spent <strong class="num">${yen(japanStats[0].value)}</strong>
+  a month in 2024; the Soras spent <strong class="num">${yen(soraConsumption)}</strong> on living costs
+  (their ${yen(spentByEnv('future'))} savings move not counted as spending). On food, the average is
+  <strong class="num">${yen(japanStats[1].value)}</strong> against the Soras&rsquo; <strong class="num">${yen(soraFood)}</strong> —
+  the market-and-home-cooking habit shows. On fuel, light &amp; water the Soras ran hotter:
+  <strong class="num">${yen(soraUtilities)}</strong> against an average of <strong class="num">${yen(japanStats[2].value)}</strong>,
+  which is exactly the envelope December&rsquo;s plan watches.</p>
+  <p class="small" style="margin-bottom:0">${esc(japanStatsSource)}</p></div>
   <h2>Coming up in December</h2>
   <div class="card"><table><tr><th>Bill</th><th>Due</th><th class="r">Amount</th></tr>
   ${bills.map((b) => `<tr><td>${esc(b.label)}</td><td>${esc(b.due)}</td><td class="r num">${yen(b.amount)}</td></tr>`).join('')}
@@ -97,6 +162,7 @@ export function envelopesPage(plan) {
     const spent = spentByEnv(e.id); const budget = plan[e.id] ?? e.budget;
     const left = budget - spent; const pct = Math.min(100, (spent / budget) * 100);
     return `<div class="card">
+      <svg class="envIcon" viewBox="0 0 48 48" aria-hidden="true">${ICONS[e.id](e.color)}</svg>
       <div class="roof small">${esc(e.room)}</div><h3>${esc(e.label)}</h3>
       <p class="small">${esc(e.blurb)}</p>
       <div class="bar"><i style="width:${pct}%;background:${e.color}"></i></div>

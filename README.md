@@ -10,7 +10,7 @@ A household budget site kept the kakeibo way, for one fictional sample household
 - **Plan & tools** — savings goals, an honest subscription audit, and a what-if calculator for a quieter December.
 - **Reflect** — the fourth question: an honest checklist and what December changes because of November.
 
-All figures are illustrative sample amounts in yen for the fictional Sora household — not official statistics and not a real family's record. The site says so on its own pages.
+The Sora figures are illustrative sample amounts in yen for a fictional household — not a real family's record. The home page also carries a separate "Japan, in real numbers" section with real official figures (Statistics Bureau of Japan, Family Income and Expenditure Survey, 2024 annual averages, households of two or more persons: consumption ¥300,243/month, food ¥89,936/month, fuel/light/water ¥23,111/month), cited on the page and kept clearly apart from the sample. The house on the home page is a hand-drawn inline SVG cross-section; the same room icons appear on the envelope page.
 
 ## Run it
 
