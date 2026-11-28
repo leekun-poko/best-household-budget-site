@@ -121,7 +121,10 @@ export function home() {
   the market-and-home-cooking habit shows. On fuel, light &amp; water the Soras ran hotter:
   <strong class="num">${yen(soraUtilities)}</strong> against an average of <strong class="num">${yen(japanStats[2].value)}</strong>,
   which is exactly the envelope December&rsquo;s plan watches.</p>
-  <p class="small" style="margin-bottom:0">${esc(japanStatsSource)}</p></div>
+  <p class="small" style="margin-bottom:0">${esc(japanStatsSource)}</p>
+  <p class="small" style="margin-bottom:0">One honest footnote: the 28.3% Engel coefficient above is the survey&rsquo;s own
+  published figure, calculated from food spending that excludes gifts to other households — so it is
+  deliberately not just ${yen(japanStats[1].value)} divided by ${yen(japanStats[0].value)}.</p></div>
   <h2>Coming up in December</h2>
   <div class="card"><table><tr><th>Bill</th><th>Due</th><th class="r">Amount</th></tr>
   ${bills.map((b) => `<tr><td>${esc(b.label)}</td><td>${esc(b.due)}</td><td class="r num">${yen(b.amount)}</td></tr>`).join('')}
